@@ -4,9 +4,11 @@ import { MathUtils } from 'three'
 export class WindState {
   time = { value: 0 }
   strength = { value: 0 }
-  update(dt: number, enabled: boolean, reducedMotion = false) {
-    this.strength.value = reducedMotion ? 0 : MathUtils.damp(this.strength.value, enabled ? 1 : 0, 3, dt)
-    if (enabled || this.strength.value > 0.001) this.time.value += dt
+  update(deltaSeconds: number, enabled: boolean, reducedMotion = false) {
+    this.strength.value = reducedMotion ? 0 : MathUtils.damp(this.strength.value, enabled ? 1 : 0, 3, deltaSeconds)
+    if (enabled || this.strength.value > 0.001) {
+      this.time.value += deltaSeconds
+    }
   }
 }
 

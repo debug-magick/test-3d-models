@@ -2,6 +2,8 @@
 
 An interactive React / Three.js preview for event displays and promotional products. Includes a full event kit, a 10×20 ft premium kit, configurable canopy tents, three flag shapes, a fitted table cover, yard signs, and a stylus pen.
 
+The **Tent builder** adds a modular display based on the supplied product references: 10×10, 10×15, and 10×20 ft footprints at 10 ft overall height; independently open, half, or full back/side walls; up to two flags, tables, and roll-up banners. Tables use the reference 4/6/8 ft dimensions. Flags offer feather, teardrop, or rectangle shapes at 7/10/14 ft. Open tent, Event booth, and Full display presets are starting points; each component remains configurable.
+
 ## Run locally
 
 ```sh
@@ -21,15 +23,26 @@ pnpm preview
 
 - Drag to orbit; scroll or pinch to zoom. The zoom slider and reset button control the same camera. Scrolling the configuration panel does not zoom the scene.
 - Choose a product, footprint, walls, flag shape/height, or sign size and print sides.
-- Upload a PNG, JPG, or WebP up to 20 MB, try the included sample artwork, or remove it to restore Packeze branding. Artwork is decoded locally and never uploaded.
+- In **Tent builder**, expand the accessory sections to change counts, flag shape/height, and table size. The front remains open. Wider table arrangements move in front of the tent when needed to avoid intersecting the frame. Changing the construction returns to the complete display; removed pieces retain their artwork for when they are added again.
+- Choose a **Printable face** in the artwork controls. The camera turns smoothly to face it and pauses automatic rotation. The adjacent view button returns to that face after dragging; Reset view restores the product overview.
+- Upload a PNG, JPG, or WebP up to 20 MB, try the included sample artwork, or remove it to restore that face's default finish. Each face has an independent image and filename, including separate flags, banners, and tables in the kits. Artwork remains assigned when switching products or changing sizes, shapes, walls, and print sides. Hidden faces retain their artwork when enabled again.
+- In a kit, selecting a face shows its item on its own so other pieces cannot obscure the print. **Show full kit** or Reset view restores the assembled display.
+- Artwork is decoded locally and never uploaded. It lasts for the current browser session; reloading clears it.
 - Compare Studio and Outdoor lighting. Rotation speed and the gentle breeze have independent controls.
+- Toggle **Person · 1.75 m** to place a neutral adult figure beside any product for scale. The camera includes both objects and keeps their real dimensions, including the small pen. The setting carries between products. Artwork detail views temporarily hide the figure; Reset view restores it.
 - The system's reduced-motion preference disables rotation, wind, and scene fades. On mobile, the preview stays above the scrollable controls.
 
 ## Scene implementation
 
 All models are procedural and use meters. The canopy includes telescoping hexagonal legs, folding braces, a ridge for wider roofs, fabric sag, hems, and wall support rails. Table covers use curved, tensioned panels; signs have thin corrugated construction and H-wire supports; banners have rounded aluminum cassettes. The pen has chrome reflections, grip rings, and a resting pose.
 
+`ScalePerson.tsx` builds a 1.75 m adult in a presenting pose, with short dark hair, glasses, a black T-shirt and trousers, and white sneakers. The detailed face and hands use locally bundled CC0 MakeHuman anatomy; clothing, fitted hair, glasses, and pose are built around those meshes. See [asset sources and license](src/assets/scale-person/README.md). Geometry is merged by material with shared vertices for smooth shading. `scaleReference.ts` allows space for the raised arm outside the product's horizontal bounds and expands framing, shadows, and outdoor grass clearance. No external requests are needed at runtime.
+
 `CameraRig.tsx` keeps one camera and uses elapsed-time damping for orbit, zoom, reset, and fitting. Switching products fades the stage while reframing, including across the size difference between a tent and a pen. Manual dragging pauses automatic rotation before a gradual restart.
+
+`faces.ts` describes the available surfaces and their camera targets: four roof panels, four valances, both sides of each enabled canopy wall, five table-cover faces, front/back flags and banners, enabled yard-sign sides, and the pen barrel. Stable product/object/face IDs connect these descriptors to the artwork contexts in `artwork.ts`. Front and back cloth surfaces use independently owned textures with corrected reverse-side UVs. Upload requests capture their destination face and reject stale completions after replacement or removal.
+
+`ConstructibleTent.tsx` composes the reusable canopy, flag, table, and banner models. `getTentBuilderLayout` in `layout.ts` supplies the same positions to the scene, printable-face targets, camera bounds, and grass clearances. The builder uses four legs on 10×10/10×15 ft frames and six on 10×20 ft frames; its canopy profile is separate from the existing kits.
 
 `Flag.tsx` builds a subdivided sail. The wind shader in `motion.ts` deforms the fabric on the GPU, adjusts its normals, pins the pole edge, and applies the same motion to the shadow pass.
 
@@ -41,4 +54,4 @@ Artwork fitting in `print.ts` retains the existing upload behavior, including th
 
 Construction and materials were informed by Packeze's [canopy range](https://packeze.com/custom-tents), [premium display package](https://packeze.com/product/10x10-trade-show-package), and [banner flags](https://packeze.com/product/feather-flags).
 
-Browser verification covers all seven products, flag variations, wider canopies with walls, artwork upload/removal, wind, orbit/zoom/reset, mobile layout, and reduced motion. `pnpm lint` and `pnpm build` are the repository checks. The browser requires WebGL 2; renderer startup errors show a reload action.
+Browser verification covers product switching, printable-face visibility, independent artwork and removal, configuration changes, camera turns, mobile layout, and reduced motion. `pnpm lint` and `pnpm build` are the repository checks. The browser requires WebGL 2; renderer startup errors show a reload action.

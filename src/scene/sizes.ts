@@ -1,6 +1,15 @@
 const FT = 0.3048
 const INCH = 0.0254
 
+export type TableSize = '4ft' | '6ft' | '8ft'
+
+/** Table dimensions from the supplied product reference. */
+export const TABLE_SIZES: Record<TableSize, { label: string; w: number; d: number; h: number }> = {
+  '4ft': { label: '4 ft', w: 48 * INCH, d: 24 * INCH, h: 29 * INCH },
+  '6ft': { label: '6 ft', w: 72 * INCH, d: 30 * INCH, h: 29 * INCH },
+  '8ft': { label: '8 ft', w: 95 * INCH, d: 30 * INCH, h: 29 * INCH },
+}
+
 export type TentSize = '10x10' | '10x15' | '10x20'
 
 /** Available canopy footprints (width × depth, feet). */
@@ -24,10 +33,7 @@ export const FLAG_SIZES: Record<FlagSize, { label: string; h: number }> = {
 export type YardSignSize = '12x18' | '18x24' | '24x24' | '24x36'
 
 /** Available yard-sign panel sizes (catalog height × width, inches). */
-export const YARD_SIGN_SIZES: Record<
-  YardSignSize,
-  { label: string; w: number; h: number }
-> = {
+export const YARD_SIGN_SIZES: Record<YardSignSize, { label: string; w: number; h: number }> = {
   '12x18': { label: '12×18″', w: 18 * INCH, h: 12 * INCH },
   '18x24': { label: '18×24″', w: 24 * INCH, h: 18 * INCH },
   '24x24': { label: '24×24″', w: 24 * INCH, h: 24 * INCH },

@@ -5,12 +5,14 @@ import * as THREE from 'three'
 // A small, tileable weave supplies surface relief without downloading textures.
 let weave: THREE.DataTexture | undefined
 function fabricWeave() {
-  if (weave) return weave
+  if (weave) {
+    return weave
+  }
   const size = 64
   const data = new Uint8Array(size * size * 4)
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const thread = Math.sin(x * Math.PI / 4) * Math.cos(y * Math.PI / 4)
+      const thread = Math.sin((x * Math.PI) / 4) * Math.cos((y * Math.PI) / 4)
       const value = 128 + thread * 48 + Math.sin(x * 17 + y * 31) * 9
       const i = (y * size + x) * 4
       data[i] = data[i + 1] = data[i + 2] = value
@@ -29,40 +31,50 @@ function fabricWeave() {
 
 export function FabricMaterial(props: ThreeElements['meshPhysicalMaterial']) {
   const bump = useMemo(() => fabricWeave(), [])
-  return <meshPhysicalMaterial
-    roughness={0.82}
-    metalness={0}
-    envMapIntensity={0.28}
-    sheen={0.18}
-    sheenColor="#36547c"
-    sheenRoughness={0.8}
-    bumpMap={bump}
-    bumpScale={0.0007}
-    side={THREE.DoubleSide}
-    {...props}
-  />
+  return (
+    <meshPhysicalMaterial
+      roughness={0.82}
+      metalness={0}
+      envMapIntensity={0.28}
+      sheen={0.18}
+      sheenColor="#36547c"
+      sheenRoughness={0.8}
+      bumpMap={bump}
+      bumpScale={0.0007}
+      side={THREE.DoubleSide}
+      shadowSide={THREE.DoubleSide}
+      {...props}
+    />
+  )
 }
 
 /** A tube between two joints, useful for the real frame beneath the fabric. */
-export function FrameBar({ start, end, radius = 0.012, color = '#bfc6cc' }: {
+export function FrameBar({
+  start,
+  end,
+  radius = 0.012,
+  color = '#bfc6cc',
+}: {
   start: [number, number, number]
   end: [number, number, number]
   radius?: number
   color?: string
 }) {
-  const [sx, sy, sz] = start
-  const [ex, ey, ez] = end
+  const [startX, startY, startZ] = start
+  const [endX, endY, endZ] = end
   const { midpoint, quaternion, length } = useMemo(() => {
-    const a = new THREE.Vector3(sx, sy, sz)
-    const b = new THREE.Vector3(ex, ey, ez)
+    const startPoint = new THREE.Vector3(startX, startY, startZ)
+    const endPoint = new THREE.Vector3(endX, endY, endZ)
     return {
-      midpoint: a.clone().add(b).multiplyScalar(0.5),
-      quaternion: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()),
-      length: a.distanceTo(b),
+      midpoint: startPoint.clone().add(endPoint).multiplyScalar(0.5),
+      quaternion: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), endPoint.clone().sub(startPoint).normalize()),
+      length: startPoint.distanceTo(endPoint),
     }
-  }, [sx, sy, sz, ex, ey, ez])
-  return <mesh position={midpoint} quaternion={quaternion} castShadow>
-    <cylinderGeometry args={[radius, radius, length, 6]} />
-    <meshStandardMaterial color={color} metalness={0.85} roughness={0.3} />
-  </mesh>
+  }, [startX, startY, startZ, endX, endY, endZ])
+  return (
+    <mesh position={midpoint} quaternion={quaternion} castShadow>
+      <cylinderGeometry args={[radius, radius, length, 6]} />
+      <meshStandardMaterial color={color} metalness={0.85} roughness={0.3} />
+    </mesh>
+  )
 }

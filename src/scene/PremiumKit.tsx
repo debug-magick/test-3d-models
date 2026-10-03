@@ -1,52 +1,48 @@
+import { ArtworkObject } from './ArtworkObject'
 import { Canopy, type WallMode } from './Canopy'
 import { Flag } from './Flag'
 import { TableCover } from './TableCover'
 import { RollUpBanner } from './RollUpBanner'
-import { TENT_SIZES } from './sizes'
+import { getPremiumKitLayout } from './layout'
 
 const SIZE = '10x20' as const
 
-/**
- * The premium event-display kit: a wide 10×20 canopy (optionally walled), a
- * matched pair of feather flags, two roll-up banner stands framing the outside,
- * and two front table covers. Everything shares the same artwork; the Packeze
- * logo is preserved on the tent, flags and banners.
- */
-export function PremiumKit({
-  print,
-  logo,
-  walls = 'back',
-}: {
-  print: HTMLImageElement | null
-  logo: HTMLImageElement | null
-  walls?: WallMode
-}) {
-  const { w, d } = TENT_SIZES[SIZE]
-  const halfW = w / 2
-  const halfD = d / 2
-
-  const flagX = halfW + 1.2
-  const bannerX = halfW + 2.5
-  const tableZ = halfD - 0.15
+/** Each printable surface in the premium kit has its own artwork. */
+export function PremiumKit({ logo, walls = 'back' }: { logo: HTMLImageElement | null; walls?: WallMode }) {
+  const { flagOffsetX, flagPositionZ, bannerOffsetX, bannerPositionZ, tableOffsetX, tablePositionZ } = getPremiumKitLayout()
 
   return (
     <group>
-      <Canopy print={print} logo={logo} size={SIZE} walls={walls} />
+      <ArtworkObject id="premium.canopy">
+        <Canopy logo={logo} size={SIZE} walls={walls} />
+      </ArtworkObject>
 
       {/* Feather flags flank the tent. */}
-      <Flag print={print} logo={logo} size="12ft" position={[-flagX, 0, 0.1]} side={-1} />
-      <Flag print={print} logo={logo} size="12ft" position={[flagX, 0, 0.1]} side={1} />
+      <ArtworkObject id="premium.flag-left">
+        <Flag size="12ft" position={[-flagOffsetX, 0, flagPositionZ]} side={-1} />
+      </ArtworkObject>
+      <ArtworkObject id="premium.flag-right">
+        <Flag size="12ft" position={[flagOffsetX, 0, flagPositionZ]} side={1} />
+      </ArtworkObject>
 
       {/* Roll-up banner stands on the outer edges. */}
-      <RollUpBanner print={print} logo={logo} position={[-bannerX, 0, 0.5]} />
-      <RollUpBanner print={print} logo={logo} position={[bannerX, 0, 0.5]} />
+      <ArtworkObject id="premium.banner-left">
+        <RollUpBanner position={[-bannerOffsetX, 0, bannerPositionZ]} />
+      </ArtworkObject>
+      <ArtworkObject id="premium.banner-right">
+        <RollUpBanner position={[bannerOffsetX, 0, bannerPositionZ]} />
+      </ArtworkObject>
 
       {/* Two table covers side by side at the front of the tent. */}
-      <group position={[-1.05, 0, tableZ]}>
-        <TableCover print={print} />
+      <group position={[-tableOffsetX, 0, tablePositionZ]}>
+        <ArtworkObject id="premium.table-left">
+          <TableCover />
+        </ArtworkObject>
       </group>
-      <group position={[1.05, 0, tableZ]}>
-        <TableCover print={print} />
+      <group position={[tableOffsetX, 0, tablePositionZ]}>
+        <ArtworkObject id="premium.table-right">
+          <TableCover />
+        </ArtworkObject>
       </group>
     </group>
   )
