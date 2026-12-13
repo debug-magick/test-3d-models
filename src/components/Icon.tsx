@@ -2,7 +2,7 @@ export function Icon({
   name,
   size = 18,
 }: {
-  name: 'upload' | 'rotate' | 'reset' | 'sun' | 'studio' | 'arrow' | 'pause' | 'check' | 'person'
+  name: 'upload' | 'rotate' | 'reset' | 'sun' | 'studio' | 'arrow' | 'pause' | 'check' | 'person' | 'plus' | 'shuffle' | 'trash'
   size?: number
 }) {
   const paths = {
@@ -39,6 +39,9 @@ export function Icon({
       </>
     ),
     check: <path d="m5 12 4 4L19 6" />,
+    plus: <path d="M12 5v14M5 12h14" />,
+    shuffle: <path d="M4 7h4l8 10h4m-16 0h4l2.2-2.8M13.8 9.8 16 7h4M18 5l2 2-2 2m0 6 2 2-2 2" />,
+    trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6m4-6v6" />,
     person: (
       <>
         <circle cx="12" cy="4.5" r="2.5" />

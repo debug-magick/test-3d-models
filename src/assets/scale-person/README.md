@@ -1,6 +1,6 @@
 # Scale person anatomy
 
-The head and hand meshes are derived from MakeHuman's `hm08` base mesh and its young adult male morph. They are bundled locally; the preview makes no external asset requests.
+The head and arm meshes are derived from MakeHuman's `hm08` base mesh and its young adult male morph. They are bundled locally and require no network requests at runtime.
 
 Sources:
 
@@ -10,10 +10,10 @@ Sources:
 
 These graphical assets were released under CC0 1.0 Universal. See `LICENSE.txt`. Original asset credits: Data Collection AB, Joel Palmius, Jonas Hauquier, and the MakeHuman community.
 
-Only the head/neck and one hand are retained. The morph is applied, the meshes are triangulated, and dimensions are converted to metres. Rebuild the JSON files with:
+The extraction script applies the morph, triangulates the meshes and converts dimensions to metres. It keeps the head and neck together and cuts one arm above the elbow, under the sleeve. The preview mirrors that arm for the other side. Run the following command to regenerate the two JSON assets.
 
 ```sh
 python3 scripts/build-person-anatomy.py /path/to/base.obj /path/to/caucasian-male-young.target
 ```
 
-The application adds clothing, hair, glasses, vertex colors, hand placement, and the final 1.75 m scale.
+The application adds clothing, hair, glasses, vertex colors, arm posing, and the final 1.75 m scale.

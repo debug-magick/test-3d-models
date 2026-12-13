@@ -1,9 +1,12 @@
 import type { WallMode } from './scene/Canopy'
+import type { WallPanel } from './scene/canopyOptions'
+import { getSceneLayout } from './scene/composition'
 import type { FlagShape } from './scene/Flag'
-import { FLAG_SIZES, TENT_SIZES, YARD_SIGN_SIZES, type FlagSize, type TentSize, type YardSignSize } from './scene/sizes'
+import { FLAG_SIZES, TABLE_SIZES, TENT_SIZES, YARD_SIGN_SIZES, type FlagSize, type TableSize, type TentSize, type YardSignSize } from './scene/sizes'
+import { DEFAULT_SCENE, type SceneComposition } from './sceneComposer'
 import { DEFAULT_TENT_BUILDER, type TentBuilderConfiguration } from './tentBuilder'
 
-export type ModelKey = 'kit' | 'premium' | 'canopy' | 'flag' | 'table' | 'yard' | 'pen' | 'builder'
+export type ModelKey = 'kit' | 'premium' | 'canopy' | 'flag' | 'table' | 'yard' | 'pen' | 'builder' | 'scene'
 
 export type ProductConfiguration = {
   model: ModelKey
@@ -14,6 +17,7 @@ export type ProductConfiguration = {
   yardSize: YardSignSize
   yardDoubleSided: boolean
   builder: TentBuilderConfiguration
+  scene: SceneComposition
 }
 
 export const DEFAULT_CONFIGURATION: ProductConfiguration = {
@@ -25,6 +29,7 @@ export const DEFAULT_CONFIGURATION: ProductConfiguration = {
   yardSize: '18x24',
   yardDoubleSided: true,
   builder: DEFAULT_TENT_BUILDER,
+  scene: DEFAULT_SCENE,
 }
 
 export const PRODUCTS = {
@@ -46,12 +51,23 @@ export const PRODUCTS = {
     detail: 'Build a custom tent display with walls, flags, tables & banners',
     number: '08',
   },
+  scene: {
+    label: 'Scene composer',
+    title: 'Your event, your way.',
+    detail: 'Place any mix of products anywhere on the stage',
+    number: '09',
+  },
 }
 export const WALL_OPTIONS: { key: WallMode; label: string }[] = [
   { key: 'none', label: 'Open' },
   { key: 'back', label: 'Back wall' },
   { key: 'half', label: 'Side skirts' },
   { key: 'full', label: 'Full walls' },
+]
+export const WALL_PANEL_OPTIONS: { key: WallPanel; label: string }[] = [
+  { key: 'none', label: 'Open' },
+  { key: 'half', label: 'Half wall' },
+  { key: 'full', label: 'Full wall' },
 ]
 export const ROTATION_SPEEDS = { slow: 0.25, normal: 0.55, fast: 1.1 }
 
@@ -60,6 +76,7 @@ export type RotationSpeed = keyof typeof ROTATION_SPEEDS
 export const PRODUCT_OPTIONS = (Object.keys(PRODUCTS) as ModelKey[]).map((key) => ({ key, label: PRODUCTS[key].label }))
 export const TENT_SIZE_OPTIONS = (Object.keys(TENT_SIZES) as TentSize[]).map((key) => ({ key, label: TENT_SIZES[key].label }))
 export const FLAG_SIZE_OPTIONS = (Object.keys(FLAG_SIZES) as FlagSize[]).map((key) => ({ key, label: FLAG_SIZES[key].label }))
+export const TABLE_SIZE_OPTIONS = (Object.keys(TABLE_SIZES) as TableSize[]).map((key) => ({ key, label: TABLE_SIZES[key].label }))
 export const YARD_SIGN_SIZE_OPTIONS = (Object.keys(YARD_SIGN_SIZES) as YardSignSize[]).map((key) => ({
   key,
   label: YARD_SIGN_SIZES[key].label,
@@ -78,6 +95,14 @@ export function getProductDimension(configuration: ProductConfiguration) {
   switch (configuration.model) {
     case 'builder':
       return `${TENT_SIZES[configuration.builder.size].label} · 10 ft tall`
+    case 'scene': {
+      const count = configuration.scene.items.length
+      if (!count) {
+        return 'Empty stage'
+      }
+      const { width, depth } = getSceneLayout(configuration.scene).footprint
+      return `${count} ${count === 1 ? 'piece' : 'pieces'} · ${width.toFixed(1)} × ${depth.toFixed(1)} m`
+    }
     case 'premium':
       return '10 × 20 ft'
     case 'kit':
@@ -95,5 +120,5 @@ export function getProductDimension(configuration: ProductConfiguration) {
 }
 
 export function isKit(model: ModelKey) {
-  return model === 'kit' || model === 'premium' || model === 'builder'
+  return model === 'kit' || model === 'premium' || model === 'builder' || model === 'scene'
 }

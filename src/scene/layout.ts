@@ -1,17 +1,17 @@
 import type { ProductConfiguration } from '../products'
 import type { TentBuilderConfiguration } from '../tentBuilder'
 import type { ClearRect } from './Ground'
-import { FLAG_SIZES, TABLE_SIZES, TENT_SIZES, YARD_SIGN_SIZES, type TentSize } from './sizes'
+import { FLAG_BASE_HALF_WIDTH, FLAG_REFERENCE_HEIGHT, FLAG_SAIL_WIDTHS, FLAG_SIZES, TABLE_SIZES, TENT_SIZES, YARD_SIGN_SIZES, type FlagSize, type TentSize } from './sizes'
 import { BUILDER_CANOPY } from './canopyOptions'
+import { getSceneLayout } from './composition'
 
 export type Framing = { target: [number, number, number]; radius: number; width: number; height: number; depth: number }
 
 const TABLE_CLEARANCE: ClearRect[] = [{ x: 0, z: 0, hw: 1, hd: 0.5 }]
-const PREMIUM_CLEARANCE: ClearRect[] = [
-  { x: 0, z: 1.35, hw: 2.2, hd: 0.6 },
-  { x: 5.55, z: 0.5, hw: 0.6, hd: 0.3 },
-  { x: -5.55, z: 0.5, hw: 0.6, hd: 0.3 },
-]
+function flagClearance(x: number, z: number, size: FlagSize) {
+  const radius = FLAG_BASE_HALF_WIDTH * FLAG_SIZES[size].h / FLAG_REFERENCE_HEIGHT + 0.07
+  return { x, z, hw: radius, hd: radius }
+}
 
 export function getEventDisplayLayout(tentSize: TentSize) {
   const { w: width, d: depth } = TENT_SIZES[tentSize]
@@ -44,7 +44,7 @@ export function getTentBuilderLayout(configuration: TentBuilderConfiguration) {
   const outerEdge = Math.max(width / 2, tableSpan / 2)
   const flagX = outerEdge + (configuration.banners ? 1.6 : 0.42)
   const bannerX = outerEdge + 0.65
-  const flagWidth = ({ feather: 0.72, teardrop: 0.95, rectangle: 0.78 }[configuration.flagShape] * FLAG_SIZES[configuration.flagSize].h) / 3.47
+  const flagWidth = (FLAG_SAIL_WIDTHS[configuration.flagShape] * FLAG_SIZES[configuration.flagSize].h) / FLAG_REFERENCE_HEIGHT
   const flags = Array.from({ length: configuration.flags }, (_, index) => {
     const side: -1 | 1 = index === 0 ? -1 : 1
     return { id: `flag-${index + 1}`, label: `${index === 0 ? 'Left' : 'Right'} flag`, side, position: [side * flagX, 0, depth / 2 - 0.15] as [number, number, number] }
@@ -73,7 +73,7 @@ export function getTentBuilderLayout(configuration: TentBuilderConfiguration) {
   const clearance: ClearRect[] = [
     ...tables.map(({ position: [x, , z] }) => ({ x, z, hw: table.w / 2 + 0.08, hd: table.d / 2 + 0.08 })),
     ...banners.map(({ position: [x, , z] }) => ({ x, z, hw: 0.55, hd: 0.3 })),
-    ...flags.map(({ position: [x, , z] }) => ({ x, z, hw: 0.4, hd: 0.4 })),
+    ...flags.map(({ position: [x, , z] }) => flagClearance(x, z, configuration.flagSize)),
   ]
   return { flags, tables, banners, framing, clearance, tablesFitInside }
 }
@@ -84,6 +84,8 @@ export function getProductFraming(configuration: ProductConfiguration): Framing 
   switch (model) {
     case 'builder':
       return getTentBuilderLayout(configuration.builder).framing
+    case 'scene':
+      return getSceneLayout(configuration.scene).framing
     case 'pen':
       return { target: [0, 0.016, 0], radius: 0.075, width: 0.145, height: 0.025, depth: 0.04 }
     case 'table':
@@ -119,10 +121,12 @@ export function getProductFraming(configuration: ProductConfiguration): Framing 
   }
 }
 
-export function getGrassRadius({ model, tentSize, builder }: ProductConfiguration) {
+export function getGrassRadius({ model, tentSize, builder, scene }: ProductConfiguration) {
   switch (model) {
     case 'builder':
       return getTentBuilderLayout(builder).framing.width / 2 + 2
+    case 'scene':
+      return getSceneLayout(scene).extent + 2
     case 'premium':
       return 8
     case 'kit':
@@ -134,16 +138,31 @@ export function getGrassRadius({ model, tentSize, builder }: ProductConfiguratio
   }
 }
 
-export function getGrassClearance({ model, tentSize, builder }: ProductConfiguration): ClearRect[] | undefined {
+export function getGrassClearance({ model, tentSize, builder, scene, flagSize }: ProductConfiguration): ClearRect[] | undefined {
   switch (model) {
     case 'builder':
       return getTentBuilderLayout(builder).clearance
-    case 'premium':
-      return PREMIUM_CLEARANCE
+    case 'scene':
+      return getSceneLayout(scene).clearance
+    case 'premium': {
+      const { flagOffsetX, flagPositionZ, bannerOffsetX, bannerPositionZ, tablePositionZ } = getPremiumKitLayout()
+      return [
+        { x: 0, z: tablePositionZ, hw: 2.2, hd: 0.6 },
+        ...[-1, 1].map((sign) => ({ x: sign * bannerOffsetX, z: bannerPositionZ, hw: 0.6, hd: 0.3 })),
+        ...[-1, 1].map((sign) => flagClearance(sign * flagOffsetX, flagPositionZ, '12ft')),
+      ]
+    }
+    case 'flag':
+      return [flagClearance(0, 0, flagSize)]
     case 'table':
       return TABLE_CLEARANCE
-    case 'kit':
-      return [{ x: 0, z: TENT_SIZES[tentSize].w > 4 ? 2.074 : 1.144, hw: 1.1, hd: 0.6 }]
+    case 'kit': {
+      const { flagOffsetX, flagPositionZ, tablePositionZ } = getEventDisplayLayout(tentSize)
+      return [
+        { x: 0, z: tablePositionZ, hw: 1.1, hd: 0.6 },
+        ...[-1, 1].map((sign) => flagClearance(sign * flagOffsetX, flagPositionZ, '12ft')),
+      ]
+    }
     default:
       return undefined
   }

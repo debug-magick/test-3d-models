@@ -30,6 +30,17 @@ export const FLAG_SIZES: Record<FlagSize, { label: string; h: number }> = {
   '14ft': { label: '14 ft', h: 14 * FT },
 }
 
+export type FlagShape = 'feather' | 'teardrop' | 'rectangle'
+
+/** Total flag height at which the sail widths and the printable-face targets are defined. */
+export const SAIL_HEIGHT = 3.05
+export const SAIL_GROUND_CLEARANCE = 0.42
+export const FLAG_REFERENCE_HEIGHT = SAIL_GROUND_CLEARANCE + SAIL_HEIGHT
+export const FLAG_BASE_HALF_WIDTH = 0.24
+
+/** Sail width from the pole at the reference height; the sail scales with the chosen flag height. */
+export const FLAG_SAIL_WIDTHS: Record<FlagShape, number> = { feather: 0.72, teardrop: 0.95, rectangle: 0.78 }
+
 export type YardSignSize = '12x18' | '18x24' | '24x24' | '24x36'
 
 /** Available yard-sign panel sizes (catalog height × width, inches). */

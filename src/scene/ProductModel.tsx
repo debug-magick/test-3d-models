@@ -1,6 +1,7 @@
 import type { ProductConfiguration } from '../products'
 import { ArtworkScope } from './artwork'
 import { Canopy } from './Canopy'
+import { CompositeScene } from './CompositeScene'
 import { ConstructibleTent } from './ConstructibleTent'
 import { EventDisplay } from './EventDisplay'
 import { Flag } from './Flag'
@@ -17,6 +18,8 @@ export function ProductModel({ configuration, logo }: ProductModelProps) {
   switch (model) {
     case 'builder':
       return <ConstructibleTent configuration={configuration.builder} logo={logo} />
+    case 'scene':
+      return <CompositeScene scene={configuration.scene} logo={logo} />
     case 'kit':
       return <EventDisplay logo={logo} tentSize={tentSize} walls={walls} />
     case 'premium':

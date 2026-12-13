@@ -12,6 +12,7 @@ import {
 } from '../products'
 import { Choices } from './Choices'
 import { Icon } from './Icon'
+import { SceneComposerControls } from './SceneComposerControls'
 import { TentBuilderControls } from './TentBuilderControls'
 
 type ProductPanelProps = {
@@ -41,6 +42,7 @@ export function ProductPanel({ configuration, onChange, children }: ProductPanel
           <span className="step">02</span> The details
         </h2>
         {model === 'builder' && <TentBuilderControls configuration={configuration.builder} onChange={(builder) => onChange({ builder })} />}
+        {model === 'scene' && <SceneComposerControls scene={configuration.scene} onChange={(scene) => onChange({ scene })} />}
         {tent && (
           <>
             {model !== 'premium' && (

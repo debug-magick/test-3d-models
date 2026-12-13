@@ -26,13 +26,13 @@ export function loadImage(url: string): Promise<HTMLImageElement> {
  * stretched/smeared UV map.
  *
  * @param aspect  width / height of the surface the texture maps onto
- * @param mode    'contain' keeps the whole design visible (letterboxed);
- *                'cover' fills the panel, cropping overflow.
+ * @param mode    'contain' preserves proportions. 'expand' fills part of
+ *                the empty width. 'cover' fills the panel by cropping.
  */
 export function makeFittedTexture(
   image: HTMLImageElement,
   aspect: number,
-  mode: 'contain' | 'cover' = 'contain',
+  mode: 'contain' | 'expand' | 'cover' = 'contain',
   bg: string = NAVY,
 ): THREE.CanvasTexture {
   // Size the canvas by area (~1.2 MP) instead of a fixed width, so very wide
@@ -51,17 +51,14 @@ export function makeFittedTexture(
   const imageWidth = image.naturalWidth
   const imageHeight = image.naturalHeight
   const scale =
-    mode === 'contain'
-      ? Math.min(canvasWidth / imageWidth, canvasHeight / imageHeight)
-      : Math.max(canvasWidth / imageWidth, canvasHeight / imageHeight)
+    mode === 'cover'
+      ? Math.max(canvasWidth / imageWidth, canvasHeight / imageHeight)
+      : Math.min(canvasWidth / imageWidth, canvasHeight / imageHeight)
   let drawWidth = imageWidth * scale
   const drawHeight = imageHeight * scale
 
-  // When 'contain' leaves wide side bands (the artwork is much narrower than
-  // the panel), gently widen the design toward the panel so it doesn't float
-  // in a sea of fabric. Only closes up to ~65% of the empty width, so the
-  // image is nudged wider without looking obviously stretched.
-  if (mode === 'contain' && drawWidth < canvasWidth) {
+  // Keep the existing horizontal expansion for standard rectangular panels.
+  if (mode === 'expand' && drawWidth < canvasWidth) {
     drawWidth += (canvasWidth - drawWidth) * 0.65
   }
 
@@ -90,7 +87,8 @@ export function makeBrandTexture(aspect: number, vertical = false): THREE.Canvas
   context.lineTo(canvasWidth, canvasHeight)
   context.fill()
   context.fillStyle = LIME
-  context.fillRect(0, canvasHeight * 0.94, canvasWidth, canvasHeight * 0.025)
+  const stripe = aspect > 8 ? 0.05 : 0.025
+  context.fillRect(0, canvasHeight * (0.965 - stripe), canvasWidth, canvasHeight * stripe)
   context.save()
   context.translate(canvasWidth / 2, canvasHeight * 0.48)
   if (vertical) {
@@ -127,21 +125,42 @@ export function makeAlphaTexture(image: HTMLImageElement): THREE.Texture {
   return texture
 }
 
-/** Roof logo lockup, drawn locally to match the reference canopy branding. */
-export function makeTentLogoTexture(image: HTMLImageElement): THREE.CanvasTexture {
+/** Paint directly onto the sloping panel, with the whole image inside its hips. */
+export function makeRoofTexture(
+  image: HTMLImageElement,
+  bottom: number,
+  top: number,
+  slope: number,
+  style: 'artwork' | 'icon' | 'lockup',
+) {
   const canvas = document.createElement('canvas')
-  canvas.width = 1024
-  canvas.height = 640
+  canvas.width = 2048
+  const pixelsPerMeter = canvas.width / bottom
+  canvas.height = Math.round(slope * pixelsPerMeter)
   const context = canvas.getContext('2d')!
-  const scale = 300 / Math.max(image.naturalWidth, image.naturalHeight)
-  const width = image.naturalWidth * scale
-  const height = image.naturalHeight * scale
-  context.drawImage(image, (canvas.width - width) / 2, 20, width, height)
-  context.fillStyle = '#ffffff'
-  context.font = 'italic 700 172px Arial, sans-serif'
-  context.textAlign = 'center'
-  context.textBaseline = 'middle'
-  context.fillText('packeze', canvas.width / 2, 465)
+  context.fillStyle = NAVY
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.translate(canvas.width / 2, canvas.height * 0.6)
+  context.scale(pixelsPerMeter, pixelsPerMeter)
+  const aspect = image.naturalWidth / image.naturalHeight
+  const imageWidth = style === 'icon' ? 0.56 : 0.36
+  // At the upper edge of an image of height h the panel is narrower by
+  // h * (bottom - top) / (2 * slope). Solve for h while leaving a seam allowance.
+  const availableWidth = bottom * 0.6 + top * 0.4 - 0.12
+  const height = style === 'artwork'
+    ? Math.min(slope * 0.72, availableWidth / (aspect + (bottom - top) / (2 * slope)))
+    : imageWidth / Math.max(1, aspect)
+  const width = height * aspect
+  const centerY = style === 'lockup' ? -0.15 : 0
+  context.drawImage(image, -width / 2, centerY - height / 2, width, height)
+  if (style === 'lockup') {
+    context.fillStyle = '#ffffff'
+    context.font = 'italic 700 172px Arial, sans-serif'
+    context.textAlign = 'center'
+    context.textBaseline = 'middle'
+    context.scale(0.00115, 0.00115)
+    context.fillText('packeze', 0, 153)
+  }
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8

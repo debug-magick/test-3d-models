@@ -35,15 +35,16 @@ export default function App() {
   const selectedProduct = configuration.model
 
   const faces = useMemo(() => getPrintableFaces(configuration), [configuration])
-  const selectedFace = faces.find((face) => face.id === selectedFaces[selectedProduct]) ?? faces[0]
+  // A composed scene may be empty, in which case there is nothing to print on.
+  const selectedFace = faces.find((face) => face.id === selectedFaces[selectedProduct]) ?? faces[0] ?? null
   const renderedConfiguration = useMemo(() => ({ ...configuration, model: renderedProduct }), [configuration, renderedProduct])
   const focus = useMemo<FaceFocus | null>(() => {
-    if (focusRequest?.model !== renderedProduct || selectedProduct !== renderedProduct) {
+    if (!selectedFace || focusRequest?.model !== renderedProduct || selectedProduct !== renderedProduct) {
       return null
     }
     return { face: selectedFace, request: focusRequest.request }
   }, [focusRequest, renderedProduct, selectedProduct, selectedFace])
-  const focusedObject = focus && isKit(renderedProduct) ? selectedFace.objectId : null
+  const focusedObject = focus && isKit(renderedProduct) ? focus.face.objectId : null
 
   useEffect(() => {
     let mounted = true
@@ -78,9 +79,9 @@ export default function App() {
       const unchanged = Object.entries(changes).every(([key, value]) => previous[key as keyof ProductConfiguration] === value)
       return unchanged ? previous : { ...previous, ...changes }
     })
-    if (changes.model || changes.builder) {
+    if (changes.model || changes.builder || changes.scene) {
       setFocusRequest(null)
-      if (changes.builder) setZoom(1)
+      if (changes.builder || changes.scene) setZoom(1)
     }
   }
 
@@ -109,12 +110,15 @@ export default function App() {
   }
 
   function upload(event: ChangeEvent<HTMLInputElement>) {
-    if (uploadArtwork(selectedFace.id, event)) {
+    if (selectedFace && uploadArtwork(selectedFace.id, event)) {
       focusFace(selectedFace.id)
     }
   }
 
   function applySampleArtwork() {
+    if (!selectedFace) {
+      return
+    }
     void applyArtwork(selectedFace.id, sampleUrl, 'Gutter Guardian sample')
     focusFace(selectedFace.id)
   }
@@ -129,10 +133,11 @@ export default function App() {
             faces={faces}
             face={selectedFace}
             isKitFocused={!!focusedObject}
+            fullViewLabel={selectedProduct === 'scene' ? 'Show full scene' : 'Show full kit'}
             onSelectFace={focusFace}
             onShowFullKit={resetView}
             onUpload={upload}
-            onRemove={() => removeArtwork(selectedFace.id)}
+            onRemove={() => selectedFace && removeArtwork(selectedFace.id)}
             onUseSample={applySampleArtwork}
           />
         </ProductPanel>

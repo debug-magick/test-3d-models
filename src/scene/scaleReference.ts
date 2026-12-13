@@ -3,8 +3,8 @@ import type { Framing } from './layout'
 
 export const PERSON_HEIGHT = 1.75
 // Include the open hand in the presenting pose, also after the slight body turn.
-const PERSON_LEFT = -0.61
-const PERSON_RIGHT = 0.35
+const PERSON_LEFT = -0.34
+const PERSON_RIGHT = 0.72
 const PERSON_DEPTH = 0.65
 const PRODUCT_GAP = 0.4
 

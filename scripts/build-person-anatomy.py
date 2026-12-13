@@ -1,4 +1,4 @@
-"""Extract the CC0 MakeHuman head and hand into small, project-native mesh assets.
+"""Extract the CC0 MakeHuman head and arm into small, project-native mesh assets.
 
 Usage: python3 scripts/build-person-anatomy.py /path/to/base.obj /path/to/caucasian-male-young.target
 Source URLs and license are recorded alongside the generated assets.
@@ -58,11 +58,15 @@ export('head',head_faces,head_transform)
 for name in ['l-eye','r-eye','l-eye-target','r-eye-target']:
     print(name,head_transform(joint(name)))
 
-wrist = joint('l-hand')
-along = unit(sub(joint('l-finger-3-1'), wrist))
-across = unit(sub(joint('l-finger-2-1'),joint('l-finger-5-1')))
-across = unit(sub(across,[x*dot(across,along) for x in along]))
-normal = unit(cross(across,along))
-hand_transform = lambda v: [dot(sub(v,wrist),axis)*0.085*sign for axis,sign in [(across,-1),(along,1),(normal,-1)]]
-hand_faces = [face for face in groups['body'] if all(vertices[i][0]>4.5 and dot(sub(vertices[i],wrist),along)>-0.1 for i in face)]
-export('hand',hand_faces,hand_transform)
+# Keep the entire hand and wrist connected to the forearm. Cut across the
+# upper arm inside the sleeve, away from the thumb in the source pose.
+elbow = joint('l-elbow')
+upper = unit(sub(elbow, joint('l-shoulder')))
+along = unit(sub(joint('l-hand'), elbow))
+out = unit(cross(upper, along))
+across = cross(along, out)
+arm_transform = lambda v: [dot(sub(v, elbow), axis) * 0.1 for axis in (across, along, out)]
+arm_faces = [face for face in groups['body'] if all(
+    vertices[i][0] > 2.5 and dot(sub(vertices[i], elbow), upper) > -1.5 for i in face
+)]
+export('arm', arm_faces, arm_transform)

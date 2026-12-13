@@ -1,6 +1,19 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { ThreeElements } from '@react-three/fiber'
 import * as THREE from 'three'
+
+/** Primitive groups are owned by the model, outside Fiber's disposal tree. */
+export function ModelDetails({ object }: { object: THREE.Group }) {
+  useEffect(() => () => {
+    for (const child of object.children) {
+      if (child instanceof THREE.Mesh) {
+        child.geometry.dispose()
+        child.material.dispose()
+      }
+    }
+  }, [object])
+  return <primitive object={object} />
+}
 
 // A small, tileable weave supplies surface relief without downloading textures.
 let weave: THREE.DataTexture | undefined

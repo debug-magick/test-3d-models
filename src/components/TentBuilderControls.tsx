@@ -1,6 +1,5 @@
-import { FLAG_SHAPE_OPTIONS, TENT_SIZE_OPTIONS } from '../products'
-import { TABLE_SIZES, type TableSize } from '../scene/sizes'
-import type { WallPanel } from '../scene/canopyOptions'
+import { FLAG_SHAPE_OPTIONS, TABLE_SIZE_OPTIONS, TENT_SIZE_OPTIONS, WALL_PANEL_OPTIONS } from '../products'
+import { TABLE_SIZES } from '../scene/sizes'
 import { getTentBuilderLayout } from '../scene/layout'
 import { TENT_BUILDER_PRESETS, type AccessoryCount, type TentBuilderConfiguration } from '../tentBuilder'
 import { Choices } from './Choices'
@@ -10,12 +9,6 @@ const COUNT_OPTIONS: { key: AccessoryCount; label: string }[] = [
   { key: 1, label: 'One' },
   { key: 2, label: 'Two' },
 ]
-const WALL_PANEL_OPTIONS: { key: WallPanel; label: string }[] = [
-  { key: 'none', label: 'Open' },
-  { key: 'half', label: 'Half wall' },
-  { key: 'full', label: 'Full wall' },
-]
-const TABLE_OPTIONS = (Object.keys(TABLE_SIZES) as TableSize[]).map((key) => ({ key, label: TABLE_SIZES[key].label }))
 
 export function TentBuilderControls({ configuration, onChange }: { configuration: TentBuilderConfiguration; onChange: (configuration: TentBuilderConfiguration) => void }) {
   const update = (changes: Partial<TentBuilderConfiguration>) => onChange({ ...configuration, ...changes })
@@ -71,7 +64,7 @@ export function TentBuilderControls({ configuration, onChange }: { configuration
         {configuration.tables > 0 && (
           <div className="subfield">
             <span className="field-label">Table size</span>
-            <Choices value={configuration.tableSize} options={TABLE_OPTIONS} label="Builder table size" onChange={(tableSize) => update({ tableSize })} columns={3} />
+            <Choices value={configuration.tableSize} options={TABLE_SIZE_OPTIONS} label="Builder table size" onChange={(tableSize) => update({ tableSize })} columns={3} />
             <p className="builder-hint">{tablesFitInside ? 'Stretch-fit covers on folding tables.' : 'This table arrangement sits in front of the tent to keep the frame clear.'}</p>
           </div>
         )}

@@ -223,6 +223,61 @@ input:focus-visible {
   outline: 2px solid #69813c;
   outline-offset: 4px;
 }
+.sel:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sel:disabled:hover {
+  border-color: #e0e5de;
+  color: #78837b;
+  background: #fff;
+}
+.scene-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px;
+  margin-top: 7px;
+}
+.scene-actions .sel,
+.add-piece {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.scene-piece summary span {
+  font-variant-numeric: tabular-nums;
+}
+.placement-grid {
+  display: grid;
+  gap: 11px;
+  margin-top: 17px;
+}
+.placement-control {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  color: #88917f;
+}
+.placement-control input {
+  width: 100%;
+  height: 3px;
+  margin: 0;
+  accent-color: #809953;
+  cursor: pointer;
+}
+.placement-control output {
+  text-align: right;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: #526747;
+}
+.remove-piece {
+  margin-top: 12px;
+  color: #8a6a5a;
+}
 .face-control {
   display: flex;
   gap: 7px;

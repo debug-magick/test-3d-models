@@ -6,8 +6,9 @@ import { Icon } from './Icon'
 type ArtworkControlsProps = {
   artworks: Artworks
   faces: PrintableFace[]
-  face: PrintableFace
+  face: PrintableFace | null
   isKitFocused: boolean
+  fullViewLabel?: string
   onSelectFace: (id: string) => void
   onShowFullKit: () => void
   onUpload: (event: ChangeEvent<HTMLInputElement>) => void
@@ -20,12 +21,23 @@ export function ArtworkControls({
   faces,
   face,
   isKitFocused,
+  fullViewLabel = 'Show full kit',
   onSelectFace,
   onShowFullKit,
   onUpload,
   onRemove,
   onUseSample,
 }: ArtworkControlsProps) {
+  if (!face) {
+    return (
+      <section className="field artwork-field">
+        <h2>
+          <span className="step">03</span> Add your artwork
+        </h2>
+        <p className="face-help">Add a piece to the scene to choose a printable face.</p>
+      </section>
+    )
+  }
   const faceGroups = [...new Set(faces.map((item) => item.group))]
   const artwork = artworks[face.id]
   const fileName = artwork?.name || 'Default finish'
@@ -63,7 +75,7 @@ export function ArtworkControls({
       </p>
       {isKitFocused && (
         <button className="text-button full-kit-button" onClick={onShowFullKit}>
-          Show full kit <Icon name="arrow" size={14} />
+          {fullViewLabel} <Icon name="arrow" size={14} />
         </button>
       )}
       <p className="editing-face">

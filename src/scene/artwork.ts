@@ -17,12 +17,12 @@ export function useArtwork(face: string) {
 export function usePrintTexture(
   face: string,
   aspect: number,
-  { branded = true, vertical = false, mirror = false, background = NAVY } = {},
+  { branded = true, vertical = false, mirror = false, background = NAVY, preserveAspect = false } = {},
 ) {
   const artwork = useArtwork(face)
   const texture = useMemo(() => {
     const textureMap = artwork
-      ? makeFittedTexture(artwork, aspect, 'contain', background)
+      ? makeFittedTexture(artwork, aspect, preserveAspect ? 'contain' : 'expand', background)
       : branded
         ? makeBrandTexture(aspect, vertical)
         : null
@@ -31,7 +31,7 @@ export function usePrintTexture(
       textureMap.offset.x = 1
     }
     return textureMap
-  }, [artwork, aspect, branded, vertical, mirror, background])
+  }, [artwork, aspect, branded, vertical, mirror, background, preserveAspect])
   useDispose(texture)
   return texture
 }

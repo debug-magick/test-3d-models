@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ContactShadows, PerformanceMonitor } from '@react-three/drei'
-import { ACESFilmicToneMapping, PCFSoftShadowMap } from 'three'
+import { ACESFilmicToneMapping, PCFShadowMap } from 'three'
 import { PRODUCTS, ROTATION_SPEEDS, getProductDimension, isKit, type ProductConfiguration, type RotationSpeed } from '../products'
 import type { usePreviewZoom } from '../hooks/usePreviewZoom'
 import { ArtworkContext, FocusedObject, type Artworks } from '../scene/artwork'
 import { CameraRig } from '../scene/CameraRig'
+import { isHandheldScene, sceneHasFlag } from '../scene/composition'
 import type { FaceFocus } from '../scene/faces'
 import { GrassGround, WorldGround, type EnvironmentMode } from '../scene/Ground'
 import { Lighting } from '../scene/Lighting'
@@ -73,16 +74,30 @@ export function PreviewStage({
     return showPerson ? [...(clearance ?? []), reference.clearance] : clearance
   }, [configuration, showPerson, reference])
   const description = PRODUCTS[configuration.model]
-  const small = configuration.model === 'pen' && !showPerson
+  const isScene = configuration.model === 'scene'
+  const small = !showPerson && (configuration.model === 'pen' || (isScene && isHandheldScene(configuration.scene)))
   const hasFlag = configuration.model === 'flag' || (
     isKit(configuration.model) &&
     (configuration.model !== 'builder' || configuration.builder.flags > 0) &&
+    (!isScene || sceneHasFlag(configuration.scene)) &&
     (!focusedObject || focusedObject.includes('.flag-'))
   )
   const groundRadius = Math.max(getGrassRadius(configuration), showPerson ? Math.hypot(reference.position[0], reference.position[2]) + 0.6 : 0)
   const dimension = getProductDimension(configuration)
   const { model, tentSize, walls, flagSize, flagShape, yardSize } = configuration
-  const shadowKey = [model, tentSize, walls, flagSize, flagShape, yardSize, environment, focusedObject, showPerson, model === 'builder' ? JSON.stringify(configuration.builder) : ''].join('-')
+  const shadowKey = [
+    model,
+    tentSize,
+    walls,
+    flagSize,
+    flagShape,
+    yardSize,
+    environment,
+    focusedObject,
+    showPerson,
+    model === 'builder' ? JSON.stringify(configuration.builder) : '',
+    isScene ? JSON.stringify(configuration.scene) : '',
+  ].join('-')
 
   return (
     <main
@@ -133,7 +148,7 @@ export function PreviewStage({
           <Canvas
             frameloop="demand"
             scene={{ environmentIntensity: 0.3 }}
-            shadows={{ type: PCFSoftShadowMap }}
+            shadows={{ type: PCFShadowMap }}
             dpr={dpr}
             camera={{ fov: 38, position: [5, 4, 12], near: 0.002, far: 250 }}
             gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1 }}
